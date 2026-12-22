@@ -104,7 +104,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:10px}
 "use strict";
 var $=function(id){return document.getElementById(id)};
 var store={get:function(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v===null||v===undefined?d:v}catch(e){return d}},set:function(k,v){localStorage.setItem(k,JSON.stringify(v))}};
-var downloads=store.get("kl_downloads",[]),bookmarks=store.get("kl_bookmarks",[]),history=store.get("kl_history",[]);
+var downloads=store.get("kl_downloads",[]),bookmarks=store.get("kl_bookmarks",[]),riwayat=store.get("kl_history",[]);
 var activeCat="Semua",runtime={},queueRunning=false,lastHash="";
 function fmtSize(n){if(n===null||n===undefined)return "-";var u=["B","KB","MB","GB"],i=0;while(n>=1024&&i<3){n/=1024;i++}return n.toFixed(i?1:0)+" "+u[i]}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
@@ -130,7 +130,7 @@ function detect(raw){
  if(h.indexOf("pinterest.")>-1)return{type:"sosmed",site:"Pinterest",url:s};
  return{type:"file",url:s,name:fileName(s),cat:category(fileName(s),s)}
 }
-function addHistory(url){history=[url].concat(history.filter(function(x){return x!==url})).slice(0,50);store.set("kl_history",history);renderBm()}
+function addHistory(url){riwayat=[url].concat(riwayat.filter(function(x){return x!==url})).slice(0,50);store.set("kl_history",riwayat);renderBm()}
 function saveDl(){store.set("kl_downloads",downloads)}
 function addDownload(url){
  var name=fileName(url);
@@ -211,10 +211,10 @@ function renderBm(){
   +'<button type="button" class="small" data-use="'+esc(url)+'">Pakai Link Ini</button>'
   +'<button type="button" class="small" data-del'+kind+'="'+esc(url)+'">Hapus</button></div></div>'}
  $("bmList").innerHTML=bookmarks.filter(function(u){return!q||u.toLowerCase().indexOf(q)>-1}).map(function(u){return row(u,"bm")}).join("")||'<p class="muted">Belum ada bookmark.</p>';
- $("histList").innerHTML=history.filter(function(u){return!q||u.toLowerCase().indexOf(q)>-1}).map(function(u){return row(u,"hist")}).join("")||'<p class="muted">Belum ada riwayat.</p>';
+ $("histList").innerHTML=riwayat.filter(function(u){return!q||u.toLowerCase().indexOf(q)>-1}).map(function(u){return row(u,"hist")}).join("")||'<p class="muted">Belum ada riwayat.</p>';
  Array.prototype.forEach.call(document.querySelectorAll("[data-use]"),function(b){b.onclick=function(){$("mainInput").value=b.getAttribute("data-use");process();window.scrollTo({top:0,behavior:"smooth"})}});
  Array.prototype.forEach.call(document.querySelectorAll("[data-delbm]"),function(b){b.onclick=function(){bookmarks=bookmarks.filter(function(u){return u!==b.getAttribute("data-delbm")});store.set("kl_bookmarks",bookmarks);renderBm()}});
- Array.prototype.forEach.call(document.querySelectorAll("[data-delhist]"),function(b){b.onclick=function(){history=history.filter(function(u){return u!==b.getAttribute("data-delhist")});store.set("kl_history",history);renderBm()}});
+ Array.prototype.forEach.call(document.querySelectorAll("[data-delhist]"),function(b){b.onclick=function(){riwayat=riwayat.filter(function(u){return u!==b.getAttribute("data-delhist")});store.set("kl_history",riwayat);renderBm()}});
 }
 function process(){
  var d=detect($("mainInput").value),box=$("detectBox");
