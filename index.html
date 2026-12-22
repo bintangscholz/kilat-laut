@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kilat Laut - Download Cepat dan Ringan</title>
+<meta name="description" content="Kilat Laut: tempel link, download file dengan progress, batch download, bookmark, cek hash file, dan buat ZIP, langsung dari browser. Gratis tanpa iklan.">
+<style>
+:root{--blue:#0277bd;--deep:#01579b;--sky:#e1f5fe;--bg:#f4fbff;--card:#fff;--text:#102a43;--muted:#52708a;--line:#cfe8f5;--ok:#1b8a4b;--warn:#b26a00;--bad:#c62828}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text)}
+body.dark{--bg:#071826;--card:#0d2a40;--text:#e8f6ff;--muted:#a9c8dd;--line:#1d4a68;--sky:#123a56}
+header{background:linear-gradient(135deg,var(--deep),var(--blue) 60%,#29b6f6);color:#fff;padding:26px 16px 20px;text-align:center}
+header h1{margin:0;font-size:34px}header p{margin:6px 0 0;opacity:.92}
+main{max-width:860px;margin:0 auto;padding:16px 14px 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0;box-shadow:0 2px 10px rgba(2,119,189,.08)}
+h2{margin:0 0 10px;font-size:19px}h3{margin:14px 0 8px;font-size:16px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+input[type=text],textarea{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);font-size:16px}
+textarea{min-height:84px;resize:vertical}
+button{border:0;border-radius:12px;padding:12px 16px;font-size:15px;font-weight:600;cursor:pointer;background:var(--sky);color:var(--deep)}
+body.dark button{color:#bfe7ff}
+button.primary{background:var(--blue);color:#fff}button.ghost{background:transparent;border:1.5px solid var(--line);color:var(--text)}
+button.small{padding:7px 10px;font-size:13px;border-radius:9px}
+.badge{display:inline-block;background:var(--sky);color:var(--deep);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700}
+body.dark .badge{color:#bfe7ff}
+.muted{color:var(--muted);font-size:14px}.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.item{border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}
+.item .name{font-weight:700;word-break:break-all}.item .url{font-size:12px;color:var(--muted);word-break:break-all}
+.bar{height:10px;background:var(--sky);border-radius:99px;overflow:hidden;margin:8px 0}.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),#29b6f6);width:0;transition:width .2s}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.chip{padding:7px 12px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--text);font-size:13px;flex:0 0 auto}
+.chip.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+iframe.yt{width:100%;aspect-ratio:16/9;border:0;border-radius:12px}
+video#qrvid{width:100%;border-radius:12px;display:none}
+code{word-break:break-all;background:var(--sky);padding:2px 6px;border-radius:6px}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:10px}
+.topbar{display:flex;justify-content:flex-end;max-width:860px;margin:0 auto}
+</style>
+</head>
+<body>
+<header>
+<div class="topbar"><button class="small" id="darkBtn" type="button">Mode Gelap</button></div>
+<h1>Kilat Laut</h1>
+<p>Download cepat dan ringan, langsung dari browser. Gratis, tanpa iklan.</p>
+</header>
+<main>
+<section class="card">
+<h2>Tempel Link atau Kata Kunci</h2>
+<input type="text" id="mainInput" placeholder="Tempel link file, YouTube, TikTok, magnet, atau ketik kata kunci">
+<div class="row" style="margin-top:8px">
+<button id="pasteBtn" type="button">Tempel dari Clipboard</button>
+<button id="qrBtn" type="button">Scan QR</button>
+<button class="primary" id="goBtn" type="button">Proses</button>
+</div>
+<video id="qrvid" playsinline></video>
+<div id="detectBox" style="margin-top:12px"></div>
+</section>
+<section class="card">
+<h2>Batch Download</h2>
+<p class="muted">Tempel banyak link file langsung, satu link per baris. Antrean jalan satu per satu.</p>
+<textarea id="batchInput" placeholder="https://contoh.com/file1.zip"></textarea>
+<div class="row" style="margin-top:8px"><button class="primary" id="batchBtn" type="button">Tambah Semua ke Antrean</button></div>
+<div id="batchOut" style="margin-top:8px"></div>
+</section>
+<section class="card">
+<h2>Daftar Download</h2>
+<input type="text" id="listSearch" placeholder="Cari di daftar download">
+<div class="chips" id="catChips"></div>
+<div id="dlList"></div>
+<div class="row"><button class="ghost" id="clearDoneBtn" type="button">Hapus yang Selesai</button></div>
+</section>
+<section class="card">
+<h2>Bookmark dan Riwayat</h2>
+<div class="row">
+<input type="text" id="bmInput" placeholder="Link untuk dibookmark">
+<button id="bmAddBtn" type="button" style="flex:0 0 auto">Simpan Bookmark</button>
+</div>
+<input type="text" id="bmSearch" placeholder="Cari bookmark dan riwayat" style="margin-top:8px">
+<h3>Bookmark</h3><div id="bmList"></div>
+<h3>Riwayat Link</h3><div id="histList"></div>
+</section>
+<section class="card">
+<h2>Cek File Rusak</h2>
+<p class="muted">Pilih file dari HP kamu, sidik jari SHA-256 nya dihitung di sini. Tempel hash pembanding untuk memastikan file utuh.</p>
+<input type="file" id="hashFile">
+<div id="hashOut" style="margin-top:10px"></div>
+<input type="text" id="hashCompare" placeholder="Tempel hash pembanding (opsional)" style="margin-top:8px">
+<div id="hashVerdict" style="margin-top:8px"></div>
+</section>
+<section class="card">
+<h2>Buat ZIP dari File Lokal</h2>
+<p class="muted">Pilih beberapa file, digabung jadi satu ZIP lalu diunduh.</p>
+<input type="file" id="zipFiles" multiple>
+<div class="row" style="margin-top:8px"><button class="primary" id="zipBtn" type="button">Buat dan Unduh ZIP</button></div>
+<div id="zipOut" style="margin-top:8px"></div>
+</section>
+<section class="card">
+<h2>Yang Perlu Kamu Tahu</h2>
+<p class="muted">Kilat Laut bekerja murni di browser kamu, tanpa server perantara. Download file langsung jalan penuh bila server file mengizinkan akses dari web lain. Bila server menolak, tombol Buka Link Asli tetap tersedia supaya browser kamu sendiri yang mengunduhnya. Link YouTube diputar dengan pemutar resmi. Link TikTok, Instagram, Facebook, X, dan Pinterest dikenali dan bisa dibuka ke aslinya, karena situs itu tidak menyediakan download publik yang resmi. Magnet torrent ditampilkan info hashnya dan bisa dibuka dengan aplikasi torrent kamu. Daftar download, bookmark, dan riwayat tersimpan di browser ini saja.</p>
+</section>
+</main>
+<footer>Kilat Laut. Dibuat oleh Bintang Scholz.</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var store={get:function(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v===null||v===undefined?d:v}catch(e){return d}},set:function(k,v){localStorage.setItem(k,JSON.stringify(v))}};
+var downloads=store.get("kl_downloads",[]),bookmarks=store.get("kl_bookmarks",[]),history=store.get("kl_history",[]);
+var activeCat="Semua",runtime={},queueRunning=false,lastHash="";
+function fmtSize(n){if(n===null||n===undefined)return "-";var u=["B","KB","MB","GB"],i=0;while(n>=1024&&i<3){n/=1024;i++}return n.toFixed(i?1:0)+" "+u[i]}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function fileName(url){try{var p=new URL(url).pathname;var parts=p.split("/").filter(Boolean);return decodeURIComponent(parts.pop()||"file")}catch(e){return"file"}}
+function category(name,url){var s=(name+" "+url).toLowerCase().split("?")[0];
+ if(/\.(mp4|mkv|webm|mov|avi|3gp)$/.test(s))return"Video";
+ if(/\.(mp3|wav|ogg|m4a|flac|aac)$/.test(s))return"Audio";
+ if(/\.(jpg|jpeg|png|gif|webp|svg|bmp)$/.test(s))return"Gambar";
+ if(/\.(pdf|doc|docx|xls|xlsx|ppt|pptx|txt|epub)$/.test(s))return"Dokumen";
+ if(/\.(zip|rar|7z|tar|gz|apk)$/.test(s))return"Arsip";
+ return"Lainnya"}
+function detect(raw){
+ var s=raw.trim();if(!s)return{type:"kosong"};
+ if(/^magnet:\?/i.test(s)){var m=s.match(/urn:btih:([a-zA-Z0-9]+)/);var dn=s.match(/[?&]dn=([^&]+)/);return{type:"magnet",hash:m?m[1]:"-",name:dn?decodeURIComponent(dn[1].replace(/\+/g," ")):"Torrent",url:s}}
+ var u;try{u=new URL(s)}catch(e){return{type:"cari",q:s}}
+ if(!/^https?:$/.test(u.protocol))return{type:"cari",q:s};
+ var h=u.hostname.replace(/^www\./,"").replace(/^m\./,"");
+ if(h==="youtube.com"||h==="youtu.be"){var id="";if(h==="youtu.be")id=u.pathname.slice(1);else if(u.pathname.indexOf("/shorts/")===0)id=u.pathname.split("/")[2];else id=u.searchParams.get("v")||"";return{type:"youtube",id:id,url:s}}
+ if(/tiktok\.com$/.test(h))return{type:"sosmed",site:"TikTok",url:s};
+ if(/instagram\.com$/.test(h))return{type:"sosmed",site:"Instagram",url:s};
+ if(/facebook\.com$/.test(h)||h==="fb.watch")return{type:"sosmed",site:"Facebook",url:s};
+ if(h==="x.com"||h==="twitter.com")return{type:"sosmed",site:"X",url:s};
+ if(h.indexOf("pinterest.")>-1)return{type:"sosmed",site:"Pinterest",url:s};
+ return{type:"file",url:s,name:fileName(s),cat:category(fileName(s),s)}
+}
+function addHistory(url){history=[url].concat(history.filter(function(x){return x!==url})).slice(0,50);store.set("kl_history",history);renderBm()}
+function saveDl(){store.set("kl_downloads",downloads)}
+function addDownload(url){
+ var name=fileName(url);
+ var item={id:Date.now()+"-"+Math.random().toString(36).slice(2,7),url:url,name:name,cat:category(name,url),status:"antre",size:0,received:0,note:""};
+ downloads.unshift(item);saveDl();renderList();runQueue();return item;
+}
+async function runQueue(){
+ if(queueRunning)return;queueRunning=true;
+ while(true){var item=null;for(var i=0;i<downloads.length;i++){if(downloads[i].status==="antre"){item=downloads[i];break}}
+  if(!item)break;await downloadItem(item);}
+ queueRunning=false;
+}
+async function downloadItem(item){
+ var rt=runtime[item.id]||(runtime[item.id]={chunks:[],received:0,controller:null,paused:false,speed:0});
+ item.status="jalan";saveDl();renderList();
+ rt.controller=new AbortController();rt.paused=false;
+ var lastT=Date.now(),lastB=rt.received;
+ try{
+  var headers={};if(rt.received>0)headers["Range"]="bytes="+rt.received+"-";
+  var res=await fetch(item.url,{headers:headers,signal:rt.controller.signal});
+  if(!res.ok&&res.status!==206)throw new Error("Server menjawab "+res.status);
+  if(rt.received>0&&res.status!==206){rt.chunks=[];rt.received=0}
+  var len=parseInt(res.headers.get("content-length")||"0",10);
+  if(len)item.size=rt.received+len;
+  var reader=res.body.getReader();
+  while(true){
+   var r=await reader.read();if(r.done)break;
+   rt.chunks.push(r.value);rt.received+=r.value.length;item.received=rt.received;
+   var now=Date.now();
+   if(now-lastT>=500){rt.speed=(rt.received-lastB)/((now-lastT)/1000);lastT=now;lastB=rt.received;saveDl();renderList()}
+  }
+  var blob=new Blob(rt.chunks);
+  item.size=blob.size;item.received=blob.size;item.status="selesai";item.note="Selesai, file disimpan ke perangkat.";
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=item.name;document.body.appendChild(a);a.click();a.remove();
+  delete runtime[item.id];
+ }catch(e){
+  if(rt.paused){item.status="jeda";item.note="Dijeda di "+fmtSize(rt.received)+". Tekan Lanjut untuk meneruskan bila server mendukung."}
+  else{item.status="gagal";item.note="Tidak bisa diambil langsung dari sini ("+e.message+"). Kemungkinan server file menolak akses dari web lain. Pakai tombol Buka Link Asli, browser kamu yang akan mengunduhnya."}
+ }
+ saveDl();renderList();
+}
+function statusLabel(d){return{antre:"Mengantre",jalan:"Mengunduh",jeda:"Dijeda",selesai:"Selesai",gagal:"Gagal langsung"}[d.status]||d.status}
+function renderList(){
+ var q=$("listSearch").value.toLowerCase();
+ var cats=["Semua","Video","Audio","Gambar","Dokumen","Arsip","Lainnya"];
+ $("catChips").innerHTML=cats.map(function(c){var n=c==="Semua"?downloads.length:downloads.filter(function(d){return d.cat===c}).length;
+  return '<button type="button" class="chip'+(c===activeCat?" on":"")+'" data-cat="'+c+'">'+c+" ("+n+")</button>"}).join("");
+ Array.prototype.forEach.call(document.querySelectorAll("[data-cat]"),function(b){b.onclick=function(){activeCat=b.getAttribute("data-cat");renderList()}});
+ var list=downloads.filter(function(d){return(activeCat==="Semua"||d.cat===activeCat)&&(!q||d.name.toLowerCase().indexOf(q)>-1||d.url.toLowerCase().indexOf(q)>-1)});
+ $("dlList").innerHTML=list.length?list.map(function(d){
+  var rt=runtime[d.id];var pct=d.size?Math.min(100,Math.round(d.received/d.size*100)):(d.status==="selesai"?100:0);
+  return '<div class="item"><div class="name">'+esc(d.name)+' <span class="badge">'+d.cat+'</span></div>'
+  +'<div class="url">'+esc(d.url)+'</div>'
+  +'<div class="bar"><i style="width:'+pct+'%"></i></div>'
+  +'<div class="muted">'+statusLabel(d)+" - "+pct+"% - "+fmtSize(d.received)+(d.size?" dari "+fmtSize(d.size):"")
+  +(d.status==="jalan"&&rt&&rt.speed?" - "+fmtSize(rt.speed)+"/detik":"")+"</div>"
+  +(d.note?'<div class="muted">'+esc(d.note)+"</div>":"")
+  +'<div class="row" style="margin-top:8px">'
+  +(d.status==="jalan"?'<button type="button" class="small" data-act="pause" data-id="'+d.id+'">Jeda</button>':"")
+  +(d.status==="jeda"||d.status==="gagal"||d.status==="selesai"?'<button type="button" class="small" data-act="again" data-id="'+d.id+'">'+(d.status==="jeda"?"Lanjut":"Unduh Ulang")+"</button>":"")
+  +'<button type="button" class="small" data-act="open" data-id="'+d.id+'">Buka Link Asli</button>'
+  +'<button type="button" class="small" data-act="bm" data-id="'+d.id+'">Bookmark</button>'
+  +'<button type="button" class="small" data-act="del" data-id="'+d.id+'">Hapus</button>'
+  +"</div></div>"}).join(""):'<p class="muted">Belum ada download di kategori ini.</p>';
+ Array.prototype.forEach.call(document.querySelectorAll("[data-act]"),function(b){b.onclick=function(){
+  var d=null;downloads.forEach(function(x){if(x.id===b.getAttribute("data-id"))d=x});if(!d)return;
+  var act=b.getAttribute("data-act");
+  if(act==="pause"){var rt=runtime[d.id];if(rt){rt.paused=true;if(rt.controller)rt.controller.abort()}}
+  if(act==="again"){if(d.status!=="jeda"){delete runtime[d.id];d.received=0}d.status="antre";d.note="";saveDl();renderList();runQueue()}
+  if(act==="open")window.open(d.url,"_blank");
+  if(act==="bm"){if(bookmarks.indexOf(d.url)<0){bookmarks.unshift(d.url);store.set("kl_bookmarks",bookmarks);renderBm()}}
+  if(act==="del"){downloads=downloads.filter(function(x){return x.id!==d.id});delete runtime[d.id];saveDl();renderList()}
+ }});
+}
+function renderBm(){
+ var q=($("bmSearch").value||"").toLowerCase();
+ function row(url,kind){return '<div class="item"><div class="url" style="font-size:14px;color:var(--text)">'+esc(url)+'</div><div class="row" style="margin-top:6px">'
+  +'<button type="button" class="small" data-use="'+esc(url)+'">Pakai Link Ini</button>'
+  +'<button type="button" class="small" data-del'+kind+'="'+esc(url)+'">Hapus</button></div></div>'}
+ $("bmList").innerHTML=bookmarks.filter(function(u){return!q||u.toLowerCase().indexOf(q)>-1}).map(function(u){return row(u,"bm")}).join("")||'<p class="muted">Belum ada bookmark.</p>';
+ $("histList").innerHTML=history.filter(function(u){return!q||u.toLowerCase().indexOf(q)>-1}).map(function(u){return row(u,"hist")}).join("")||'<p class="muted">Belum ada riwayat.</p>';
+ Array.prototype.forEach.call(document.querySelectorAll("[data-use]"),function(b){b.onclick=function(){$("mainInput").value=b.getAttribute("data-use");process();window.scrollTo({top:0,behavior:"smooth"})}});
+ Array.prototype.forEach.call(document.querySelectorAll("[data-delbm]"),function(b){b.onclick=function(){bookmarks=bookmarks.filter(function(u){return u!==b.getAttribute("data-delbm")});store.set("kl_bookmarks",bookmarks);renderBm()}});
+ Array.prototype.forEach.call(document.querySelectorAll("[data-delhist]"),function(b){b.onclick=function(){history=history.filter(function(u){return u!==b.getAttribute("data-delhist")});store.set("kl_history",history);renderBm()}});
+}
+function process(){
+ var d=detect($("mainInput").value),box=$("detectBox");
+ if(d.type==="kosong"){box.innerHTML='<p class="warn">Isi dulu link atau kata kuncinya.</p>';return}
+ if(d.type==="cari"){box.innerHTML='<p><span class="badge">Pencarian Web</span></p><p class="muted">Mencari: '+esc(d.q)+'</p><div class="row"><button type="button" class="primary" id="searchGo">Cari di Google</button></div>';
+  $("searchGo").onclick=function(){window.open("https://www.google.com/search?q="+encodeURIComponent(d.q),"_blank")};return}
+ addHistory(d.url);
+ if(d.type==="file"){box.innerHTML='<p><span class="badge">File Langsung</span> <span class="badge">'+d.cat+'</span></p><p class="muted">'+esc(d.name)+'</p><p class="ok">Ditambahkan ke daftar download di bawah.</p>';addDownload(d.url);return}
+ if(d.type==="youtube"){box.innerHTML='<p><span class="badge">YouTube</span></p>'+(d.id?'<iframe class="yt" src="https://www.youtube-nocookie.com/embed/'+encodeURIComponent(d.id)+'" allowfullscreen title="Pemutar YouTube"></iframe>':'<p class="warn">ID video tidak terbaca dari link ini.</p>')
+  +'<div class="row" style="margin-top:8px"><button type="button" id="ytOpen">Buka di YouTube</button></div>';
+  $("ytOpen").onclick=function(){window.open(d.url,"_blank")};return}
+ if(d.type==="sosmed"){box.innerHTML='<p><span class="badge">'+d.site+'</span></p><p class="muted">Link '+d.site+' dikenali. Situs ini tidak menyediakan download publik yang resmi, jadi Kilat Laut tidak menjanjikan unduhan dari sini. Buka aslinya, atau simpan sebagai bookmark.</p><div class="row"><button type="button" class="primary" id="socOpen">Buka di '+d.site+'</button><button type="button" id="socBm">Simpan Bookmark</button></div>';
+  $("socOpen").onclick=function(){window.open(d.url,"_blank")};
+  $("socBm").onclick=function(){if(bookmarks.indexOf(d.url)<0){bookmarks.unshift(d.url);store.set("kl_bookmarks",bookmarks);renderBm()}};return}
+ if(d.type==="magnet"){box.innerHTML='<p><span class="badge">Magnet Torrent</span></p><p class="muted">Nama: '+esc(d.name)+'</p><p class="muted">Info hash: <code>'+esc(d.hash)+'</code></p><p class="muted">Torrent tidak diunduh di web ini. Buka dengan aplikasi torrent di HP kamu.</p><div class="row"><button type="button" class="primary" id="magOpen">Buka dengan Aplikasi Torrent</button></div>';
+  $("magOpen").onclick=function(){location.href=d.url};return}
+}
+$("goBtn").onclick=process;
+$("mainInput").addEventListener("keydown",function(e){if(e.key==="Enter")process()});
+$("pasteBtn").onclick=async function(){try{var t=await navigator.clipboard.readText();if(t){$("mainInput").value=t;process()}else $("detectBox").innerHTML='<p class="warn">Clipboard kosong.</p>'}
+ catch(e){$("detectBox").innerHTML='<p class="warn">Browser menolak membaca clipboard. Tempel manual dengan tekan lama di kolom link.</p>'}};
+$("batchBtn").onclick=function(){
+ var lines=$("batchInput").value.split(/\n/).map(function(s){return s.trim()}).filter(Boolean);
+ var ok=0,skip=0;
+ lines.forEach(function(l){var d=detect(l);if(d.type==="file"){addHistory(d.url);addDownload(d.url);ok++}else skip++});
+ $("batchInput").value="";
+ $("batchOut").innerHTML='<p class="ok">'+ok+" link masuk antrean download"+(skip?", "+skip+" baris dilewati karena bukan link file langsung":"")+".</p>";
+};
+$("listSearch").addEventListener("input",renderList);
+$("clearDoneBtn").onclick=function(){downloads=downloads.filter(function(d){return d.status!=="selesai"});saveDl();renderList()};
+$("bmAddBtn").onclick=function(){var v=$("bmInput").value.trim();if(v&&bookmarks.indexOf(v)<0){bookmarks.unshift(v);store.set("kl_bookmarks",bookmarks);$("bmInput").value="";renderBm()}};
+$("bmSearch").addEventListener("input",renderBm);
+$("hashFile").addEventListener("change",async function(e){
+ var f=e.target.files[0];if(!f)return;
+ $("hashOut").innerHTML='<p class="muted">Menghitung hash '+esc(f.name)+" ("+fmtSize(f.size)+")...</p>";
+ var buf=await f.arrayBuffer();
+ var digest=await crypto.subtle.digest("SHA-256",buf);
+ lastHash=Array.prototype.map.call(new Uint8Array(digest),function(b){return b.toString(16).padStart(2,"0")}).join("");
+ $("hashOut").innerHTML='<p>SHA-256 '+esc(f.name)+':</p><p><code>'+lastHash+"</code></p>";
+ checkHash();
+});
+function checkHash(){
+ var c=$("hashCompare").value.trim().toLowerCase();
+ if(!lastHash||!c){$("hashVerdict").innerHTML="";return}
+ $("hashVerdict").innerHTML=c===lastHash?'<p class="ok">Cocok. File utuh, tidak rusak.</p>':'<p class="bad">Tidak cocok. File berbeda atau rusak.</p>';
+}
+$("hashCompare").addEventListener("input",checkHash);
+$("zipBtn").onclick=async function(){
+ var files=Array.prototype.slice.call($("zipFiles").files);
+ if(!files.length){$("zipOut").innerHTML='<p class="warn">Pilih file dulu.</p>';return}
+ if(typeof JSZip==="undefined"){$("zipOut").innerHTML='<p class="bad">Komponen ZIP gagal dimuat. Cek koneksi lalu muat ulang halaman.</p>';return}
+ $("zipOut").innerHTML='<p class="muted">Membuat ZIP dari '+files.length+" file...</p>";
+ var zip=new JSZip();files.forEach(function(f){zip.file(f.name,f)});
+ var blob=await zip.generateAsync({type:"blob"});
+ var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="kilat-laut.zip";document.body.appendChild(a);a.click();a.remove();
+ $("zipOut").innerHTML='<p class="ok">ZIP selesai: '+files.length+" file, "+fmtSize(blob.size)+".</p>";
+};
+$("qrBtn").onclick=async function(){
+ var box=$("detectBox");
+ if(!("BarcodeDetector" in window)||!navigator.mediaDevices){box.innerHTML='<p class="warn">Scan QR tidak didukung browser ini. Tempel linknya manual saja.</p>';return}
+ try{
+  var stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}});
+  var vid=$("qrvid");vid.style.display="block";vid.srcObject=stream;await vid.play();
+  var det=new BarcodeDetector({formats:["qr_code"]});
+  box.innerHTML='<p class="muted">Arahkan kamera ke kode QR...</p>';
+  var timer=setInterval(async function(){
+   try{var codes=await det.detect(vid);
+    if(codes.length){clearInterval(timer);stream.getTracks().forEach(function(t){t.stop()});vid.style.display="none";
+     $("mainInput").value=codes[0].rawValue;process()}
+   }catch(e){}
+  },400);
+  setTimeout(function(){clearInterval(timer);stream.getTracks().forEach(function(t){t.stop()});vid.style.display="none"},60000);
+ }catch(e){box.innerHTML='<p class="warn">Kamera tidak bisa dibuka. Izinkan kamera atau tempel link manual.</p>'}
+};
+function applyDark(){var on=store.get("kl_dark",false);document.body.classList.toggle("dark",on);$("darkBtn").textContent=on?"Mode Terang":"Mode Gelap"}
+$("darkBtn").onclick=function(){store.set("kl_dark",!store.get("kl_dark",false));applyDark()};
+downloads.forEach(function(d){if(d.status==="jalan"||d.status==="antre"){d.status="gagal";d.note="Terhenti karena halaman ditutup. Tekan Unduh Ulang untuk mulai lagi."}});
+saveDl();applyDark();renderList();renderBm();
+</script>
+</body>
+</html>
