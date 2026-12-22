@@ -267,7 +267,7 @@ $("zipBtn").onclick=async function(){
  if(!files.length){$("zipOut").innerHTML='<p class="warn">Pilih file dulu.</p>';return}
  if(typeof JSZip==="undefined"){$("zipOut").innerHTML='<p class="bad">Komponen ZIP gagal dimuat. Cek koneksi lalu muat ulang halaman.</p>';return}
  $("zipOut").innerHTML='<p class="muted">Membuat ZIP dari '+files.length+" file...</p>";
- var zip=new JSZip();files.forEach(function(f){zip.file(f.name,f)});
+ var zip=new JSZip();for(var i=0;i<files.length;i++){zip.file(files[i].name,await files[i].arrayBuffer())}
  var blob=await zip.generateAsync({type:"blob"});
  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="kilat-laut.zip";document.body.appendChild(a);a.click();a.remove();
  $("zipOut").innerHTML='<p class="ok">ZIP selesai: '+files.length+" file, "+fmtSize(blob.size)+".</p>";
